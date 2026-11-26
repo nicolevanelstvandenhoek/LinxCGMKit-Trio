@@ -13,13 +13,17 @@ struct LinxSettingsView: View {
 
     var body: some View {
         List {
-            statusSection
-            serialSection
-            nearbySection
-            sensorLifetimeSection
-            calibrationSection
-            deleteSection
+            Group {
+                statusSection
+                serialSection
+                nearbySection
+                sensorLifetimeSection
+                calibrationSection
+                deleteSection
+            }
+            .elaraRows()
         }
+        .elaraListBackground()
         .listStyle(.insetGrouped)
         .navigationTitle("DiaExpert Sensor 2")
         .navigationBarItems(trailing: Button("Done", action: didFinish))
