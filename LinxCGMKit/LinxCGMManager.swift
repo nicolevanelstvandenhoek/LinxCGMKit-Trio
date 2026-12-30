@@ -56,9 +56,9 @@ public class LinxCGMManager: CGMManager {
         stateLock.unlock()
 
         if changed {
-            delegateQueue?.async {
-                self.cgmManagerDelegate?.cgmManagerDidUpdateState(self)
-                self.cgmManagerDelegate?.cgmManager(self, didUpdate: self.cgmManagerStatus)
+            delegate.notify { delegate in
+                await delegate?.cgmManagerDidUpdateState(self)
+                delegate?.cgmManager(self, didUpdate: self.cgmManagerStatus)
             }
             stateObservers.forEach { $0.linxStateDidUpdate(newValue) }
         }
@@ -117,10 +117,6 @@ public class LinxCGMManager: CGMManager {
         set { delegate.delegate = newValue }
     }
 
-    public var delegateQueue: DispatchQueue! {
-        get { delegate.queue }
-        set { delegate.queue = newValue }
-    }
 
     private let delegate = WeakSynchronizedDelegate<CGMManagerDelegate>()
 
@@ -551,7 +547,7 @@ extension LinxCGMManager: LinxScannerDelegate {
         if isNew || rssiChanged {
             let snapshot = nearbyDevices
             let observers = stateObservers
-            delegateQueue?.async {
+            DispatchQueue.main.async {
                 observers.forEach { $0.linxNearbyDevicesDidUpdate(snapshot) }
             }
         }
@@ -564,8 +560,8 @@ extension LinxCGMManager: LinxScannerDelegate {
     }
 
     private func updateDelegate(with result: CGMReadingResult) {
-        delegateQueue?.async {
-            self.cgmManagerDelegate?.cgmManager(self, hasNew: result)
+        delegate.notify { delegate in
+            await delegate?.cgmManager(self, hasNew: result)
         }
     }
 }
